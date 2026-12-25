@@ -13,6 +13,14 @@ Start with [GUIDE.md](GUIDE.md).
 | File | What it does |
 |---|---|
 | [write-usb.sh](write-usb.sh) | Writes the ISO to a USB stick in macOS and verifies it |
+| [arch-plan/arch-install.sh](arch-plan/arch-install.sh) | Installs Arch from the live system, with or without encryption |
+
+The installer refuses to run on any other model. It expects exactly four partitions
+with known types and labels, and writes nothing until you answer `yes`.
+
+The T2 kernel and drivers come from the third-party `arch-mact2` repository, which is
+configured with `SigLevel = Never`. Its packages are not signed, so pacman
+cannot check who made them.
 
 ## License
 

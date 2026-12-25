@@ -1,7 +1,17 @@
 # Installation guide
 
 For a MacBookPro16,1 with a Radeon Pro 5300M. Open this page on your phone, because
-the Mac will be busy.
+the Mac will be busy. The internal disk stays unchanged until
+[section 4](#4-partition-the-disk).
+
+This is the layout you will end up with on a 500 GB SSD:
+
+| Partition | Contents | Size | What happens to it |
+|---|---|---|---|
+| p1 | Apple EFI partition | 315 MB | gets one bootloader file |
+| p2 | macOS (APFS) | 338 GB | shrunk in macOS, not modified from Linux |
+| p3 | `LINUXBOOT` | 2 GB | becomes `/boot` |
+| p4 | `LINUX` | 160 GB | becomes `/`, encrypted if you want |
 
 ## 1. Prepare in macOS
 
@@ -63,3 +73,72 @@ long as you use Linux, but you can forbid external media again after the install
    systemctl start iwd
    ```
 5. Run `reboot` and go back to macOS.
+
+## 4. Partition the disk
+
+Plug in the charger. You can also run First Aid from Recovery first, on the Macintosh HD
+and Data volumes and then on their container.
+
+1. Check the recommended minimum size for macOS. It changes over time.
+
+   ```sh
+   diskutil list internal
+   diskutil apfs resizeContainer disk1 limits
+   ```
+2. Shrink macOS and create the two Linux partitions. Make sure that `disk1` is your APFS
+   container, and replace `338g` with the size you want to keep for macOS. Linux gets the
+   rest. The command can take a long time, and you must not interrupt it.
+
+   ```sh
+   diskutil apfs resizeContainer disk1 338g ExFAT LINUXBOOT 2g ExFAT LINUX 0
+   ```
+3. Copy the installer to the new `LINUXBOOT` disk. Do not rename the partitions, because the
+   installer checks their labels.
+
+   ```sh
+   cp arch-plan/arch-*.sh /Volumes/LINUXBOOT/
+   ```
+4. Reboot into macOS once to make sure that it still starts.
+
+## 5. Install Arch
+
+1. Boot the USB stick with `nomodeset` again, as in [section 3](#3-test-from-the-usb-stick).
+2. Copy the scripts from the disk and start the installer. It connects to Wi-Fi itself.
+
+   ```sh
+   mount /dev/nvme0n1p3 /mnt
+   cp /mnt/arch-*.sh /root/
+   umount /mnt
+   bash /root/arch-install.sh
+   ```
+3. Answer the questions. If you forget the disk password, nobody can recover it. The root
+   account gets the same password as your user.
+4. **Read the partition list before you answer `yes`.** Only p3 and p4 may be marked `ERASED`.
+5. If the installer stops with an error, take a photo of the screen and run it again. It
+   starts over. Once the installation has begun, the log is in `/root/arch-install.log`.
+6. When it prints `Done`, run `reboot`.
+
+If you ever install again, get the scripts from this repository: p3 will be `/boot` by then
+and will not contain them.
+
+## Troubleshooting
+
+### No Wi-Fi in the installer
+
+Connect a phone by cable, turn on USB tethering and run the script again.
+
+### Wi-Fi firmware not found
+
+Follow method 1 in the [t2linux wiki](https://wiki.t2linux.org/guides/wifi-bluetooth/).
+
+### The Mac powers off while GRUB is being installed
+
+Boot the ISO with `nomodeset efi=noruntime`.
+
+### macOS says the disk is not readable
+
+macOS cannot read Linux partitions. Choose Ignore, never Initialize.
+
+### Removing Linux
+
+Follow the [t2linux uninstall guide](https://wiki.t2linux.org/guides/uninstall/).
