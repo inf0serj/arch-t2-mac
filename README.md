@@ -14,6 +14,7 @@ Start with [GUIDE.md](GUIDE.md).
 |---|---|
 | [write-usb.sh](write-usb.sh) | Writes the ISO to a USB stick in macOS and verifies it |
 | [arch-plan/arch-install.sh](arch-plan/arch-install.sh) | Installs Arch from the live system, with or without encryption |
+| [arch-plan/arch-setup.sh](arch-plan/arch-setup.sh) | Sets up KDE Plasma, sound, Touch Bar, graphics and sleep after the first boot |
 
 The installer refuses to run on any other model. It expects exactly four partitions
 with known types and labels, and writes nothing until you answer `yes`.
@@ -21,6 +22,23 @@ with known types and labels, and writes nothing until you answer `yes`.
 The T2 kernel and drivers come from the third-party `arch-mact2` repository, which is
 configured with `SigLevel = Never`. Its packages are not signed, so pacman
 cannot check who made them.
+
+## What works
+
+Tested in December 2026 with `linux-t2` 7.3.9, KDE Plasma 6.8 on Wayland and macOS 26.
+
+| Hardware | Status |
+|---|---|
+| Keyboard, trackpad, camera, microphone | Work |
+| Speakers | Work, but sound dull |
+| Headphones | Work, the sound switches to them and back |
+| Wi-Fi (BCM4364), Bluetooth | Work, with firmware taken from the macOS partition |
+| Touch Bar | Works after a fix that `arch-setup.sh` applies |
+| Fans | Work with `t2fanrd` |
+| Built-in display on the Intel GPU | Works |
+| Sleep | Woke up 7 times out of 7 with both GPUs on, once after 9.5 hours on the charger and once with an external monitor |
+| External monitors | One monitor works at up to 4K 60 Hz through the AMD GPU, also with the lid closed |
+| Battery use during sleep, Touch ID | Not tested |
 
 ## License
 

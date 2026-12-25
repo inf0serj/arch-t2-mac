@@ -92,7 +92,7 @@ and Data volumes and then on their container.
    ```sh
    diskutil apfs resizeContainer disk1 338g ExFAT LINUXBOOT 2g ExFAT LINUX 0
    ```
-3. Copy the installer to the new `LINUXBOOT` disk. Do not rename the partitions, because the
+3. Copy both scripts to the new `LINUXBOOT` disk. Do not rename the partitions, because the
    installer checks their labels.
 
    ```sh
@@ -121,7 +121,84 @@ and Data volumes and then on their container.
 If you ever install again, get the scripts from this repository: p3 will be `/boot` by then
 and will not contain them.
 
+## 6. First boot
+
+1. Remove the stick, hold Option and pick EFI Boot on the internal disk. Without Option the
+   Mac starts macOS.
+2. Log in, run the setup and reboot into KDE Plasma.
+
+   ```sh
+   ./arch-setup.sh
+   sudo reboot
+   ```
+3. Run `./arch-setup.sh check`, then try the speakers, microphone, camera and Touch Bar.
+
+## 7. Tune the system
+
+Make one change at a time and reboot after each, so that you can tell which one caused a problem.
+
+- `./arch-setup.sh tune` turns on a firewall, compressed swap and package cache cleanup. It also
+  makes the GRUB menu text larger, adds an entry for the fallback kernel, removes the entries that
+  would write to Apple's NVRAM and stops NetworkManager from trying to connect to the T2 chip. For
+  another font size run `GRUB_FONT_SIZE=48 ./arch-setup.sh tune`.
+- `./arch-setup.sh intel on` moves the built-in display to the Intel GPU, `intel off` moves it
+  back. External monitors keep working through the AMD GPU.
+- Graphics drivers and power profiles are separate packages:
+
+  ```sh
+  sudo pacman -S --needed power-profiles-daemon wireless-regdb vulkan-radeon vulkan-intel intel-media-driver
+  sudo systemctl enable --now power-profiles-daemon
+  ```
+
+## 8. Test sleep
+
+Some owners of this model report that it
+[does not wake up](https://github.com/t2linux/kernel/issues/21), so the setup script blocks
+sleep until you have tested it. Here it worked with the display on the Intel GPU, so run
+`./arch-setup.sh intel on` and reboot first.
+
+1. Run `cat /sys/power/mem_sleep`. It must show `[deep]` in brackets. With `s2idle` the AMD
+   GPU does not come back.
+2. Save your work and try one sleep by hand, while KDE still cannot start it on its own:
+
+   ```sh
+   sudo sh -c 'sync; sleep 3; echo mem > /sys/power/state'
+   ```
+
+   After a minute press a key, or briefly the power button if that does nothing. Check Wi-Fi
+   and sound.
+3. If the Mac woke up, run `./arch-setup.sh sleep on` and test the lid.
+4. If it did not, hold the power button to turn it off. Sleep stays blocked unless you ran
+   `sleep on`; `./arch-setup.sh sleep off` blocks it again. You can also try
+   `./arch-setup.sh sleepfix on`, which adds kernel parameters that
+   [helped on another T2 MacBook Pro](https://github.com/t2linux/T2-Ubuntu/issues/195).
+   They were not tested here.
+
+Do not close the lid while the Mac is asking for the disk password.
+
 ## Troubleshooting
+
+### Black screen or hang when Arch starts
+
+In GRUB press `e`, add `nomodeset` to the end of the `linux` line, remove
+`apple_gmux.force_igd=1` if it is there, and press Ctrl+X. If the problem started after
+`intel on`, removing that parameter is enough. Then run `./arch-setup.sh intel off`.
+
+### A new kernel broke something
+
+In GRUB open Advanced options and pick `linux-t2-prev`, the kernel you were running before the
+upgrade. It appears after the first kernel upgrade.
+
+If that does not start either, pick `Arch Linux LTS (repair)`, which `./arch-setup.sh tune` adds
+to the main menu. It starts `linux-lts-t2` with `nomodeset` and the display on AMD, because that
+kernel does not have the fix for the 5300M. The desktop works, at a lower resolution. Do not
+start `linux-lts-t2` from Advanced options: those entries have no `nomodeset`.
+
+To go back to the old kernel permanently, boot `linux-t2-prev` and install the old package:
+
+```sh
+sudo pacman -U --overwrite '/usr/lib/modules/*' /var/cache/pacman/pkg/linux-t2-VERSION-x86_64.pkg.tar.zst
+```
 
 ### No Wi-Fi in the installer
 
@@ -138,6 +215,11 @@ Boot the ISO with `nomodeset efi=noruntime`.
 ### macOS says the disk is not readable
 
 macOS cannot read Linux partitions. Choose Ignore, never Initialize.
+
+### The battery does not charge below 30%
+
+This is a [known problem](https://github.com/t2linux/kernel/issues/26). Unplug the cable and
+plug it in again.
 
 ### Removing Linux
 
