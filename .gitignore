@@ -1,0 +1,6 @@
+.DS_Store
+*.log
+*.zst
+*.iso
+.env*
+__pycache__/
