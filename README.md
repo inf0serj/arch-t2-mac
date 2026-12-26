@@ -34,12 +34,13 @@ Tested in December 2026 with `linux-t2` 7.3.9, KDE Plasma 6.8 on Wayland and mac
 |---|---|
 | Keyboard, trackpad, camera, microphone | Work |
 | Speakers | Work, but need `sound/sound.sh on` to sound right |
-| Headphones | Work, the sound switches to them and back |
+| Bluetooth headphones | AirPods Pro 2 play music and work as a headset. Connect them by hand and pick them once in the list of outputs |
+| Headphones | Work. The sound switches to them and back, and the headset microphone works after you select it |
 | Wi-Fi (BCM4364), Bluetooth | Work, with firmware taken from the macOS partition |
 | Touch Bar | Works after a fix that `arch-setup.sh` applies |
 | Fans | Work with `t2fanrd` |
 | Built-in display on the Intel GPU | Works |
-| Sleep | Woke up 7 times out of 7 with both GPUs on, once after 9.5 hours on the charger and once with an external monitor |
+| Sleep | Woke up 11 times out of 11 with both GPUs on, once after 9.5 hours on the charger and once with an external monitor |
 | External monitors | One monitor works at up to 4K 60 Hz through the AMD GPU, also with the lid closed |
 | USB-C ports | All four charge the Mac and drive a monitor. USB 3 reached 10 Gbit/s on both sides after `fixes/fixes.sh usb on` |
 | Battery use during sleep, Touch ID | Not tested |
