@@ -146,6 +146,10 @@ download this repository to the Mac and run them from its folder.
   another font size run `GRUB_FONT_SIZE=48 ./arch-setup.sh tune`.
 - `./arch-setup.sh intel on` moves the built-in display to the Intel GPU, `intel off` moves it
   back. External monitors keep working through the AMD GPU.
+- `gpu/gpu.sh off-once` cuts power to the AMD GPU during the next boot. At idle that saved about
+  3 W out of 20 W here. External monitors do not work in this mode, and the script blocks sleep,
+  because the Mac did not wake up with the GPU off. Another reboot brings everything back.
+  `gpu/gpu.sh measure` shows what each part of the Mac draws.
 - Graphics drivers and power profiles are separate packages:
 
   ```sh

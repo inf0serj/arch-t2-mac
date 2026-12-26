@@ -1,0 +1,15 @@
+[Unit]
+Description=Turn off the AMD GPU for this boot
+ConditionPathExists=/var/lib/amd-off/once
+After=sys-kernel-debug.mount systemd-modules-load.service
+Wants=sys-kernel-debug.mount
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/lib/amd-off
+TimeoutStartSec=60
+
+[Install]
+WantedBy=graphical.target

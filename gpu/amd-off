@@ -1,0 +1,40 @@
+#!/bin/bash
+# Cuts power to the AMD GPU at boot, before the desktop starts. Runs as root from amd-off.service.
+# Prints why it leaves the GPU on. See: journalctl -b -u amd-off
+set -euo pipefail
+shopt -s nullglob
+ONCE=/var/lib/amd-off/once
+SWITCH=/sys/kernel/debug/vgaswitcheroo/switch
+DRIVER=/sys/bus/pci/drivers/amdgpu
+keep() { echo "AMD GPU stays on: $*"; exit 0; }
+
+# Remove the request first: if this boot hangs, the next one is normal.
+rm -f "$ONCE"
+sync
+
+card=
+for _ in {1..30}; do
+  for c in "$DRIVER"/0000:*/drm/card*; do card=$c; done
+  [[ -n $card && -e $SWITCH ]] && break
+  sleep 0.5
+done
+[[ -n $card && -e $SWITCH ]] || keep 'the driver did not start'
+
+# "OFF" cuts power to the GPU that is not driving the display, so that must be AMD.
+grep -q '^[0-9]*:IGD:+:' "$SWITCH" || keep 'the display is not on Intel'
+grep -q '^[0-9]*:DIS: :Pwr:' "$SWITCH" || keep 'unexpected state'
+
+# External monitors are wired to AMD. eDP is a phantom copy of the built-in display.
+for s in "$card"/card*-*/status; do
+  [[ $s == *-eDP-* ]] && continue
+  echo detect > "$s" || true
+  [[ $(<"$s") != connected ]] || keep 'an external monitor is connected'
+done
+
+# The Mac does not come back from sleep in this state. A reboot lifts the block.
+systemctl mask --runtime sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+
+echo OFF > "$SWITCH"
+cat "$SWITCH"
+grep -q '^[0-9]*:DIS: :Off:' "$SWITCH"
+echo 'AMD GPU is off and sleep is blocked until the next reboot'
