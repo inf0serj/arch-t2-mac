@@ -4,6 +4,7 @@
 #   ./fixes.sh console on    make text consoles visible on the Intel GPU (off: undo)
 #   ./fixes.sh usb on        detect USB 3 devices when you plug them in (off: undo)
 #   ./fixes.sh cpu on        limit the CPU to 45 W, so that it throttles less (off: undo)
+#   ./fixes.sh battery on    limit short CPU bursts to 45 W on battery (off: undo)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 (( EUID != 0 )) || { echo 'Run this as a regular user.' >&2; exit 1; }
@@ -12,6 +13,8 @@ REDRAW=/usr/local/lib/arch-t2-mac/console-redraw.py
 GETTY=/etc/systemd/system/getty@.service.d/arch-t2-mac.conf
 USB=/etc/udev/rules.d/90-usb3-hotplug.rules
 CPU=/etc/udev/rules.d/90-cpu-power-limit.rules
+BATTERY=/etc/udev/rules.d/90-battery-cpu-bursts.rules
+CPU_BURST=/sys/class/powercap/intel-rapl:0/constraint_1_power_limit_uw
 CPU_LIMIT=/sys/class/powercap/intel-rapl:0/constraint_0_power_limit_uw
 
 # libinput reads only this one file, so replace our section and keep all others.
@@ -67,5 +70,15 @@ case "${1:-}:${2:-}" in
     sudo udevadm control --reload
     echo 100000000 | sudo tee "$CPU_LIMIT" >/dev/null
     echo 'Removed. The CPU limit is 100 W again.' ;;
-  *) sed -n '2,6p' fixes.sh; exit 2 ;;
+  battery:on)
+    sudo install -D -m644 90-battery-cpu-bursts.rules "$BATTERY"
+    sudo udevadm control --reload
+    sudo udevadm trigger --settle --action=change /sys/class/power_supply/macsmc-ac
+    echo "Done. The burst limit is now $(( $(<"$CPU_BURST") / 1000000 )) W. It changes when you plug in or unplug the charger." ;;
+  battery:off)
+    sudo rm -f "$BATTERY"
+    sudo udevadm control --reload
+    echo 125000000 | sudo tee "$CPU_BURST" >/dev/null
+    echo 'Removed. The burst limit is 125 W again.' ;;
+  *) sed -n '2,7p' fixes.sh; exit 2 ;;
 esac

@@ -59,6 +59,17 @@ December 2026.
 
   Runs differ by about 7%, so the speeds are equal within the error. The limit survives a reboot
   and sleep.
+- The short-term CPU limit is 125 W. A battery with 74% of its capacity left, charged to 97-99%,
+  sagged under it. `fixes/90-battery-cpu-bursts.rules` sets 45 W on battery and 125 W on the
+  charger. It switched both ways when the charger was plugged in and out. The long-term limit was
+  45 W in both runs:
+
+  | Threads | 125 W bursts | 45 W bursts |
+  |---|---|---|
+  | 4 | 11.17 V, 9.0 A | 11.53 V, 5.7 A |
+  | 8 | 10.80 V, 11.2 A, stopped by the test | 11.46 V, 6.0 A |
+  | 16 | not run | 11.40 V, 6.0 A |
+
 
 ## Sound
 

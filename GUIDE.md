@@ -222,6 +222,8 @@ Device.
   A disk that shows up but is slow may have a USB 2 cable.
 - `./fixes/fixes.sh cpu on` lowers the CPU power limit from 100 W to 45 W. Under a long load the CPU
   then throttled for less than half as long and was no slower.
+- `./fixes/fixes.sh battery on` limits short CPU bursts to 45 W while the Mac runs on battery. The
+  default is 125 W, and a worn battery sagged under it. Short heavy jobs will take longer on battery.
 
 ## 8. Test sleep
 
