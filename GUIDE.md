@@ -177,6 +177,12 @@ aloud. If it fails, run `./sound/sound.sh off`.
 If the speakers go silent after you start the Mac with a USB sound card plugged in, the cards may
 have swapped names. Run `./sound/sound.sh on` again. This case was not tested.
 
+### Trackpad and text consoles
+
+- `./fixes/fixes.sh trackpad on` makes quick swipes register. Log out and back in to apply it.
+- `./fixes/fixes.sh console on` fixes text consoles (Control+Option+F5) that stay black or frozen
+  with the display on the Intel GPU. You will need a console if the desktop does not start.
+
 ## 8. Test sleep
 
 Some owners of this model report that it

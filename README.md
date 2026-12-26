@@ -16,6 +16,7 @@ Start with [GUIDE.md](GUIDE.md).
 | [arch-plan/arch-install.sh](arch-plan/arch-install.sh) | Installs Arch from the live system, with or without encryption |
 | [arch-plan/arch-setup.sh](arch-plan/arch-setup.sh) | Sets up KDE Plasma, sound, Touch Bar, graphics and sleep after the first boot |
 | [sound/sound.sh](sound/sound.sh) | Processes the sound of the built-in speakers, which are dull without it |
+| [fixes/fixes.sh](fixes/fixes.sh) | Makes fast trackpad swipes register and text consoles visible |
 
 The installer refuses to run on any other model. It expects exactly four partitions
 with known types and labels, and writes nothing until you answer `yes`.
