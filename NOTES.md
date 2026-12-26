@@ -1,0 +1,60 @@
+# Technical notes
+
+MacBookPro16,1 with a Radeon Pro 5300M (1002:7340) and BCM4364 B3 Wi-Fi, `linux-t2` 7.3.9,
+December 2026.
+
+## Graphics
+
+- The 5300M hangs the Mac on kernels without the UCLK fix. `linux-t2` 7.3.9 has it. The ISO kernel
+  (7.2.6) and `linux-lts-t2` 6.18 do not, so boot them with `nomodeset`.
+- Do not combine `nomodeset` with `apple_gmux.force_igd=1`. The second moves the display to Intel,
+  and the first keeps the Intel driver off.
+- With the display on Intel, amdgpu started before i915 in 2 boots out of 6, and the login screen
+  came up about 8 s later. `arch-setup.sh intel on` makes i915 load first.
+- With the display on Intel, `Adding stream ... failed with err 28` appears at login and when a
+  monitor is connected. It is about eDP-2, a phantom copy of the built-in display, and stops by
+  itself.
+
+## Sleep
+
+- Use `deep`, not `s2idle`. Without a power cut the AMD GPU does not resume and logs SMU error -62
+  ([omacom/omarchy#14664](https://github.com/omacom/omarchy/issues/14664)).
+- Do not test with `echo devices > /sys/power/pm_test`. It fails the same way and leaves the GPU
+  dead until a reboot.
+- Others report losing Wi-Fi after sleep without
+  [t2linux/linux-t2-patches#91](https://github.com/t2linux/linux-t2-patches/pull/91). Here it
+  survived 9.5 hours of sleep.
+- `rtcwake` does not work, because the RTC has no wake alarm.
+
+## Power
+
+- The AMD GPU never suspends by itself: the driver logs `Runtime PM not available`. Do not force
+  `amdgpu.runpm=1`, it hangs this model
+  ([omacom/omarchy#14664](https://github.com/omacom/omarchy/issues/14664)).
+- `gpu/gpu.sh off-once` really cuts power to the GPU: sensor PZ2G drops to 0.1 W. The Mac without
+  the CPU then draws 10.3 W instead of 13.4 W. Compare without the CPU, because its share changes
+  more than the GPU saves.
+- Closing the lid with the GPU off hung the Mac, so the script now blocks sleep in that state.
+- Both Thunderbolt controllers stay active and draw about 6 W with nothing connected. The driver
+  lets only USB4 hosts suspend (`drivers/thunderbolt/tb.c`).
+
+## Sound
+
+- Each side has two woofers and a tweeter, exposed as FL SL RL FR SR RR. Never send unfiltered
+  sound to the tweeters.
+- Do not simulate headphones with `pactl set-card-profile`. WirePlumber saves the profile in
+  `~/.local/state/wireplumber/default-profile` and stops switching by itself.
+
+## Packages
+
+- `t2strap` 1.5.0 was not used: its source asks for `apple-bcm-firmware`, which is not in the
+  repository.
+- Fan control needs `t2fanrd` r21 or newer.
+
+## Not tested
+
+- `write-usb.sh` on macOS itself
+- installation without encryption, except in a virtual machine
+- booting `linux-t2-prev`
+- `arch-setup.sh sleepfix` and `intel off`
+- battery use during sleep
