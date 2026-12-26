@@ -96,6 +96,9 @@ December 2026.
 
 - Each side has two woofers and a tweeter, exposed as FL SL RL FR SR RR. Never send unfiltered
   sound to the tweeters.
+- The built-in microphone has three channels. Its profile mixes the first two, filters low
+  frequencies and adds 39 dB. Speech rose from about -58 to -20 dB, with peaks at -3 dB, so loud
+  speech close to the Mac may clip. Music from the speakers clipped it in one test.
 - Do not simulate headphones with `pactl set-card-profile`. WirePlumber saves the profile in
   `~/.local/state/wireplumber/default-profile` and stops switching by itself.
 - Bluetooth sound broke up while MagicPods 1.0.5 kept scanning for devices. Turning off "Headphones

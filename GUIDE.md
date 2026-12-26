@@ -224,6 +224,13 @@ aloud. If it fails, run `./sound/sound.sh off`.
 If the speakers go silent after you start the Mac with a USB sound card plugged in, the cards may
 have swapped names. Run `./sound/sound.sh on` again. This case was not tested.
 
+### Built-in microphone
+
+`./sound/sound.sh mic on` raises the level of the built-in microphone and cuts low rumble with a
+KAIT2EN profile. It needs no extra packages. The result is a new input, MacBook Pro Microphone, which
+becomes the default. If a program has its own microphone setting, pick it there. To remove it, run
+`./sound/sound.sh mic off`.
+
 ### Headset microphone
 
 Only one microphone can be on, and plugging in a headset keeps the built-in one. To use the headset

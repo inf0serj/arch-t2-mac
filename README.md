@@ -15,7 +15,7 @@ Start with [GUIDE.md](GUIDE.md). Known problems are in [NOTES.md](NOTES.md).
 | [write-usb.sh](write-usb.sh) | Writes the ISO to a USB stick in macOS and verifies it |
 | [install/arch-install.sh](install/arch-install.sh) | Installs Arch from the live system, with or without encryption |
 | [install/arch-setup.sh](install/arch-setup.sh) | Sets up KDE Plasma, sound, Touch Bar, graphics and sleep after the first boot |
-| [sound/sound.sh](sound/sound.sh) | Processes the sound of the built-in speakers, which are dull without it |
+| [sound/sound.sh](sound/sound.sh) | Processes the sound of the built-in speakers, which are dull without it, and raises the level of the microphone |
 | [fixes/fixes.sh](fixes/fixes.sh) | Makes fast trackpad swipes register, text consoles visible and USB 3 devices show up when plugged in. Can also limit CPU power |
 | [gpu/gpu.sh](gpu/gpu.sh) | Measures power use and can turn the AMD GPU off for one boot |
 
@@ -32,7 +32,8 @@ Tested in December 2026 with `linux-t2` 7.3.9, KDE Plasma 6.8 on Wayland and mac
 
 | Hardware | Status |
 |---|---|
-| Keyboard, trackpad, camera, microphone | Work |
+| Keyboard, trackpad, camera | Work |
+| Microphone | Works, but is very quiet without `sound/sound.sh mic on` |
 | Speakers | Work, but need `sound/sound.sh on` to sound right |
 | Bluetooth headphones | AirPods Pro 2 play music and work as a headset. Connect them by hand and pick them once in the list of outputs |
 | Headphones | Work. The sound switches to them and back, and the headset microphone works after you select it |
@@ -51,5 +52,5 @@ Tested in December 2026 with `linux-t2` 7.3.9, KDE Plasma 6.8 on Wayland and mac
 
 ## License
 
-[MIT](LICENSE). The speaker profile is not part of this repository: `sound.sh` downloads it from
-KAIT2EN, and it is under GPL-3.0-or-later.
+[MIT](LICENSE). The sound profiles are not part of this repository: `sound.sh` downloads them from
+KAIT2EN, and they are under GPL-3.0-or-later.

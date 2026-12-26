@@ -2,6 +2,7 @@
 """Prepare the speaker profile for PipeWire, or test it without a sound. Used by sound.sh.
 
 speakers.py config DIR   print the PipeWire settings
+speakers.py mic DIR      print the PipeWire settings for the built-in microphone
 speakers.py check DIR    play test signals into a virtual device and measure the six channels
 """
 import array
@@ -41,6 +42,15 @@ def raw_speakers():
     sys.exit("The built-in speakers were not found. Unplug headphones and try again.")
 
 
+def raw_mic():
+    for item in json.loads(run("pw-dump")):
+        props = (item.get("info") or {}).get("props") or {}
+        if (props.get("alsa.card_name") == "Apple T2 Audio"
+                and props.get("device.profile.name") == "HiFi: Mic: source"):
+            return props["node.name"]
+    sys.exit("The built-in microphone was not found. Unplug the headset and try again.")
+
+
 def config(folder):
     graph = load(folder)
     graph["node.description"] = "MacBook Pro Speakers"
@@ -48,6 +58,18 @@ def config(folder):
     # It goes away while headphones are plugged in. linger: wait for it instead of being removed.
     graph["playback.props"].update({"target.object": raw_speakers(), "node.dont-move": True,
                                     "node.linger": True})
+    print(json.dumps(module(graph), indent=1))
+
+
+def mic(folder):
+    with open(os.path.join(folder, "mic.json")) as f:
+        graph = json.load(f)
+    graph["node.description"] = "MacBook Pro Microphone"
+    # The built-in microphone goes away while the headset one is on. Wait, never take another one.
+    graph["capture.props"].update({"target.object": raw_mic(), "node.dont-fallback": True,
+                                   "node.linger": True})
+    graph["playback.props"].update({"node.description": "MacBook Pro Microphone",
+                                    "priority.session": 1800})
     print(json.dumps(module(graph), indent=1))
 
 
@@ -164,6 +186,6 @@ def check(folder):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("config", "check"):
+    if len(sys.argv) != 3 or sys.argv[1] not in ("config", "check", "mic"):
         sys.exit(__doc__)
-    {"config": config, "check": check}[sys.argv[1]](sys.argv[2])
+    {"config": config, "check": check, "mic": mic}[sys.argv[1]](sys.argv[2])

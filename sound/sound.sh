@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Speaker processing for the six speakers of a MacBookPro16,1. Run as a regular user.
+# Speaker and microphone processing for a MacBookPro16,1. Run as a regular user.
 #   ./sound.sh check  run test signals through it silently and measure every speaker channel
 #   ./sound.sh on     run the check, then turn it on
 #   ./sound.sh off    back to unprocessed sound
-# Needs lsp-plugins-lv2 (Arch) and bankstown (AUR).
-# The profile is made by KAIT2EN (GPL-3.0-or-later) and is downloaded, not copied here:
+#   ./sound.sh mic on    make the built-in microphone louder (off: undo)
+# Speakers need lsp-plugins-lv2 (Arch) and bankstown (AUR).
+# The profiles are made by KAIT2EN (GPL-3.0-or-later) and are downloaded, not copied here:
 # https://github.com/kaiT2en/KaiT2en-Fedora/tree/1cda9f9dd576accd71a20a077f04daf7d9f30f8b/dsp
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -13,14 +14,20 @@ FILES=${XDG_DATA_HOME:-$HOME/.local/share}/arch-t2-mac/speakers
 HOOK=${XDG_DATA_HOME:-$HOME/.local/share}/wireplumber/scripts/arch-t2-mac-output.lua
 PIPEWIRE=${XDG_CONFIG_HOME:-$HOME/.config}/pipewire/pipewire.conf.d/50-arch-t2-mac-speakers.conf
 WIREPLUMBER=${XDG_CONFIG_HOME:-$HOME/.config}/wireplumber/wireplumber.conf.d/50-arch-t2-mac-speakers.conf
+MIC=${PIPEWIRE%speakers.conf}mic.conf
+MIC_RULE=${WIREPLUMBER%speakers.conf}mic.conf
 (( EUID != 0 )) || { echo 'Run this as a regular user.' >&2; exit 1; }
 
 restart() { systemctl --user restart wireplumber pipewire pipewire-pulse; sleep 3; }
 
-fetch() {
+check_model() {
   # A profile for another model can damage the speakers.
   [[ $(cat /sys/class/dmi/id/product_name) == MacBookPro16,1 ]] ||
     { echo 'This profile is only for MacBookPro16,1.' >&2; exit 1; }
+}
+
+fetch() {
+  check_model
   local p
   for p in lsp-plugins bankstown; do
     [[ -d /usr/lib/lv2/$p.lv2 ]] || { echo "Missing plugin: $p. Install lsp-plugins-lv2 and bankstown." >&2; exit 1; }
@@ -35,7 +42,16 @@ fetch() {
   fi
 }
 
-case ${1:-} in
+fetch_mic() {
+  check_model
+  mkdir -p "$FILES"
+  if ! (cd "$FILES" && sha256sum --status -c "$OLDPWD/mic.sha256" 2>/dev/null); then
+    curl -fsSL -m 60 -o "$FILES/mic.json" "$URL/profiles/16_1/mic.json"
+    (cd "$FILES" && sha256sum --quiet -c "$OLDPWD/mic.sha256")
+  fi
+}
+
+case "${1:-}${2:+ $2}" in
   check) fetch; python3 speakers.py check "$FILES" ;;
   on)
     fetch; python3 speakers.py check "$FILES"
@@ -58,5 +74,18 @@ case ${1:-} in
       echo 'On, volume 25%. Raise it slowly the first time.'
     else echo 'On.'; fi ;;
   off) rm -f "$PIPEWIRE" "$WIREPLUMBER" "$HOOK"; restart; echo 'Off.' ;;
-  *) sed -n '2,6p' sound.sh; exit 2 ;;
+  'mic on')
+    fetch_mic
+    mkdir -p "$(dirname "$MIC")" "$(dirname "$MIC_RULE")"
+    settings=$(python3 speakers.py mic "$FILES")
+    printf '%s\n' "$settings" > "$MIC"
+    cp wireplumber-mic.conf "$MIC_RULE"
+    restart
+    if ! pactl list short sources | grep 'audio_effect.t2-161-mic' >/dev/null; then
+      rm -f "$MIC" "$MIC_RULE"; restart
+      echo 'The processed microphone did not appear, everything is back as it was.' >&2; exit 1
+    fi
+    echo 'On. Pick MacBook Pro Microphone in programs that do not use the default one.' ;;
+  'mic off') rm -f "$MIC" "$MIC_RULE"; restart; echo 'Off.' ;;
+  *) sed -n '2,7p' sound.sh; exit 2 ;;
 esac
