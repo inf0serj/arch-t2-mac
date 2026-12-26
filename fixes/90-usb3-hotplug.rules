@@ -1,0 +1,2 @@
+# The USB 3 controllers in the Thunderbolt chips miss new devices while suspended. Keep them on.
+ACTION=="add|change", SUBSYSTEM=="pci", ATTR{vendor}=="0x8086", ATTR{device}=="0x15ec", ATTR{power/control}="on"

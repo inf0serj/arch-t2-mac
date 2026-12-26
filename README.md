@@ -16,7 +16,7 @@ Start with [GUIDE.md](GUIDE.md). Known problems are in [NOTES.md](NOTES.md).
 | [install/arch-install.sh](install/arch-install.sh) | Installs Arch from the live system, with or without encryption |
 | [install/arch-setup.sh](install/arch-setup.sh) | Sets up KDE Plasma, sound, Touch Bar, graphics and sleep after the first boot |
 | [sound/sound.sh](sound/sound.sh) | Processes the sound of the built-in speakers, which are dull without it |
-| [fixes/fixes.sh](fixes/fixes.sh) | Makes fast trackpad swipes register and text consoles visible |
+| [fixes/fixes.sh](fixes/fixes.sh) | Makes fast trackpad swipes register, text consoles visible and USB 3 devices show up when plugged in |
 | [gpu/gpu.sh](gpu/gpu.sh) | Measures power use and can turn the AMD GPU off for one boot |
 
 The installer refuses to run on any other model. It expects exactly four partitions
@@ -41,6 +41,7 @@ Tested in December 2026 with `linux-t2` 7.3.9, KDE Plasma 6.8 on Wayland and mac
 | Built-in display on the Intel GPU | Works |
 | Sleep | Woke up 7 times out of 7 with both GPUs on, once after 9.5 hours on the charger and once with an external monitor |
 | External monitors | One monitor works at up to 4K 60 Hz through the AMD GPU, also with the lid closed |
+| USB-C ports | All four charge the Mac and drive a monitor. USB 3 reached 10 Gbit/s on both sides after `fixes/fixes.sh usb on` |
 | Battery use during sleep, Touch ID | Not tested |
 
 ## License

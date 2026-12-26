@@ -37,6 +37,10 @@ December 2026.
 - Closing the lid with the GPU off hung the Mac, so the script blocks sleep in that state.
 - Both Thunderbolt controllers stay active and draw about 6 W with nothing connected. The driver
   lets only USB4 hosts suspend (`drivers/thunderbolt/tb.c`).
+- Their USB 3 controllers (8086:15ec) do suspend, and then miss a USB 3 disk being plugged in.
+  Waking them brought the disk up at 10 Gbit/s. `fixes/90-usb3-hotplug.rules` keeps them on. That
+  costs about 1 W each, measured on the right one. USB 2 devices use another controller and always
+  show up.
 
 ## Sound
 

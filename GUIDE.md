@@ -186,6 +186,8 @@ have swapped names. Run `./sound/sound.sh on` again. This case was not tested.
 - `./fixes/fixes.sh trackpad on` makes quick swipes register. Log out and back in to apply it.
 - `./fixes/fixes.sh console on` fixes text consoles (Control+Option+F5) that stay black or frozen
   with the display on the Intel GPU. You will need a console if the desktop does not start.
+- `./fixes/fixes.sh usb on` makes USB 3 disks show up when you plug them in. It costs up to 2 W.
+  A disk that shows up but is slow may have a USB 2 cable.
 
 ## 8. Test sleep
 
