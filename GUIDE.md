@@ -248,6 +248,8 @@ Device.
   then throttled for less than half as long and was no slower.
 - `./fixes/fixes.sh battery on` limits short CPU bursts to 45 W while the Mac runs on battery. The
   default is 125 W, and a worn battery sagged under it. Short heavy jobs will take longer on battery.
+- `./fixes/fixes.sh charge 90` stops charging a few percent below 90. Any number from 50 to 99 works
+  the same way. `charge off` charges the battery fully again.
 
 ## 8. Test sleep
 
