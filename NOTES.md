@@ -14,6 +14,13 @@ December 2026.
 - With the display on Intel, `Adding stream ... failed with err 28` appears at login and when a
   monitor is connected. It is about eDP-2, a phantom copy of the built-in display, and stops by
   itself.
+- One minute of full load on each GPU, upscaling 1080p to 4K with ffmpeg and libplacebo, gave no
+  kernel errors:
+
+  | GPU | Speed | Power | Hottest sensor |
+  |---|---|---|---|
+  | Intel | 9 fps | 24 W with the CPU | 73 °C |
+  | AMD | 83 fps | 37 to 41 W | 76 °C |
 
 ## Sleep
 
@@ -59,6 +66,9 @@ December 2026.
   sound to the tweeters.
 - Do not simulate headphones with `pactl set-card-profile`. WirePlumber saves the profile in
   `~/.local/state/wireplumber/default-profile` and stops switching by itself.
+- Bluetooth sound broke up while MagicPods 1.0.5 kept scanning for devices. Turning off "Headphones
+  animation" in its settings stopped the scan and the dropouts. To see if something is scanning, run
+  `bluetoothctl show | grep Discovering`.
 
 ## Packages
 

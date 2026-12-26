@@ -146,6 +146,8 @@ download this repository to the Mac and run them from its folder.
   another font size run `GRUB_FONT_SIZE=48 ./arch-setup.sh tune`.
 - `./arch-setup.sh intel on` moves the built-in display to the Intel GPU, `intel off` moves it
   back. External monitors keep working through the AMD GPU.
+- With the display on Intel, programs use the slower Intel GPU unless they pick one themselves.
+  See [Run a program on the AMD GPU](#run-a-program-on-the-amd-gpu).
 - `gpu/gpu.sh off-once` cuts power to the AMD GPU during the next boot. At idle that saved about
   3 W out of 20 W here. External monitors do not work in this mode, and the script blocks sleep,
   because the Mac did not wake up with the GPU off. Another reboot brings everything back.
@@ -156,6 +158,30 @@ download this repository to the Mac and run them from its folder.
   sudo pacman -S --needed power-profiles-daemon wireless-regdb vulkan-radeon vulkan-intel intel-media-driver
   sudo systemctl enable --now power-profiles-daemon
   ```
+
+### Run a program on the AMD GPU
+
+Put `DRI_PRIME=1` before the command. To check it, compare the names that these two print. The
+second must be the AMD one.
+
+```sh
+glxinfo -B | grep Device
+DRI_PRIME=1 glxinfo -B | grep Device
+```
+
+`glxinfo` comes from the `mesa-utils` package. Vulkan programs also need `vulkan-radeon` from the
+list above.
+
+For a Steam game, open Properties, General and enter this in Launch Options:
+
+```
+DRI_PRIME=1 %command%
+```
+
+For a program in the KDE menu, right-click it, choose Edit Application and add `DRI_PRIME=1` to
+the environment variables. Steam and the KDE menu entry were not tested here.
+
+This does not work after `gpu/gpu.sh off-once`, because the AMD GPU has no power then.
 
 ### Speakers
 
