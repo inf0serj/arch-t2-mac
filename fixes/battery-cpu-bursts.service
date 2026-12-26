@@ -1,0 +1,11 @@
+# Unplugging the charger during sleep sends no event, so check it again after waking up.
+[Unit]
+Description=Set the CPU burst limit for the current power source
+After=suspend.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/udevadm trigger --action=change /sys/class/power_supply/macsmc-ac
+
+[Install]
+WantedBy=suspend.target

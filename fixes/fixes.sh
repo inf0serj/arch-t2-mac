@@ -14,6 +14,7 @@ GETTY=/etc/systemd/system/getty@.service.d/arch-t2-mac.conf
 USB=/etc/udev/rules.d/90-usb3-hotplug.rules
 CPU=/etc/udev/rules.d/90-cpu-power-limit.rules
 BATTERY=/etc/udev/rules.d/90-battery-cpu-bursts.rules
+BATTERY_WAKE=/etc/systemd/system/battery-cpu-bursts.service
 CPU_BURST=/sys/class/powercap/intel-rapl:0/constraint_1_power_limit_uw
 CPU_LIMIT=/sys/class/powercap/intel-rapl:0/constraint_0_power_limit_uw
 
@@ -72,12 +73,17 @@ case "${1:-}:${2:-}" in
     echo 'Removed. The CPU limit is 100 W again.' ;;
   battery:on)
     sudo install -D -m644 90-battery-cpu-bursts.rules "$BATTERY"
+    sudo install -D -m644 battery-cpu-bursts.service "$BATTERY_WAKE"
     sudo udevadm control --reload
+    sudo systemctl daemon-reload
+    sudo systemctl enable --quiet battery-cpu-bursts.service
     sudo udevadm trigger --settle --action=change /sys/class/power_supply/macsmc-ac
     echo "Done. The burst limit is now $(( $(<"$CPU_BURST") / 1000000 )) W. It changes when you plug in or unplug the charger." ;;
   battery:off)
-    sudo rm -f "$BATTERY"
+    if [[ -e $BATTERY_WAKE ]]; then sudo systemctl disable --quiet battery-cpu-bursts.service; fi
+    sudo rm -f "$BATTERY" "$BATTERY_WAKE"
     sudo udevadm control --reload
+    sudo systemctl daemon-reload
     echo 125000000 | sudo tee "$CPU_BURST" >/dev/null
     echo 'Removed. The burst limit is 125 W again.' ;;
   *) sed -n '2,7p' fixes.sh; exit 2 ;;
