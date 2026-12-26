@@ -131,7 +131,7 @@ December 2026.
 
 ## Not tested
 
-- `write-usb.sh` on macOS itself
+- `install/write-usb.sh` on macOS itself
 - installation without encryption, except in a virtual machine
 - booting `linux-t2-prev`
 - `arch-setup.sh sleepfix` and `intel off`

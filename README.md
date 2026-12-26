@@ -12,7 +12,7 @@ Start with [GUIDE.md](GUIDE.md). Known problems are in [NOTES.md](NOTES.md).
 
 | File | What it does |
 |---|---|
-| [write-usb.sh](write-usb.sh) | Writes the ISO to a USB stick in macOS and verifies it |
+| [install/write-usb.sh](install/write-usb.sh) | Writes the ISO to a USB stick in macOS and verifies it |
 | [install/arch-install.sh](install/arch-install.sh) | Installs Arch from the live system, with or without encryption |
 | [install/arch-setup.sh](install/arch-setup.sh) | Sets up KDE Plasma, sound, Touch Bar, graphics and sleep after the first boot |
 | [sound/sound.sh](sound/sound.sh) | Processes the sound of the built-in speakers, which are dull without it, and raises the level of the microphone |
