@@ -41,6 +41,17 @@ December 2026.
   Waking them brought the disk up at 10 Gbit/s. `fixes/90-usb3-hotplug.rules` keeps them on. That
   costs about 1 W each, measured on the right one. USB 2 devices use another controller and always
   show up.
+- The long-term CPU limit is 100 W by default, more than the Mac can cool. `fixes/fixes.sh cpu on`
+  sets 45 W. With 16 threads of an openssl benchmark for 40 s, two runs per limit:
+
+  | Limit | Speed | Time throttled |
+  |---|---|---|
+  | 45 W | 4.63 GB/s | 9 s |
+  | 60 W | 4.33 GB/s | 12 s |
+  | 100 W | 4.33 GB/s | 20 s |
+
+  Runs differ by about 7%, so the speeds are equal within the error. The limit survives a reboot
+  and sleep.
 
 ## Sound
 

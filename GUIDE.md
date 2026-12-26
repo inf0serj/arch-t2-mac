@@ -187,13 +187,15 @@ Only one microphone can be on, and plugging in a headset keeps the built-in one.
 microphone, open the sound settings and pick the "Headphones, Headset" profile for Apple Audio
 Device.
 
-### Trackpad, text consoles and USB 3
+### Trackpad, text consoles, USB 3 and CPU power
 
 - `./fixes/fixes.sh trackpad on` makes quick swipes register. Log out and back in to apply it.
 - `./fixes/fixes.sh console on` fixes text consoles (Control+Option+F5) that stay black or frozen
   with the display on the Intel GPU. You will need a console if the desktop does not start.
 - `./fixes/fixes.sh usb on` makes USB 3 disks show up when you plug them in. It costs up to 2 W.
   A disk that shows up but is slow may have a USB 2 cable.
+- `./fixes/fixes.sh cpu on` lowers the CPU power limit from 100 W to 45 W. Under a long load the CPU
+  then throttled for less than half as long and was no slower.
 
 ## 8. Test sleep
 

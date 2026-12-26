@@ -1,0 +1,2 @@
+# Lower the long-term CPU power limit from 100 W to 45 W. The Mac cannot cool 100 W for long.
+ACTION=="add|change", SUBSYSTEM=="powercap", KERNEL=="intel-rapl:0", ATTR{constraint_0_power_limit_uw}="45000000"
