@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Speaker processing for the six speakers of a MacBookPro16,1. Run as a regular user, no sudo.
+# Speaker processing for the six speakers of a MacBookPro16,1. Run as a regular user.
 #   ./sound.sh check  run test signals through it silently and measure every speaker channel
 #   ./sound.sh on     run the check, then turn it on
 #   ./sound.sh off    back to unprocessed sound

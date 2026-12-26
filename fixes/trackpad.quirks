@@ -1,7 +1,7 @@
 [Apple T2 trackpad fast swipes]
 # The stock Apple range (150:130) notices light fingers late, so quick swipes
-# come out too short for KWin. Measured with fixes/trackpad-record.py on a
-# MacBookPro16,1: 8 of 20 quick swipes were long enough before, 20 of 20 with 60:50.
+# come out too short for KWin. On a MacBookPro16,1, 8 of 20 quick swipes were long
+# enough before, 20 of 20 with 60:50.
 MatchUdevType=touchpad
 MatchBus=usb
 MatchVendor=0x05AC

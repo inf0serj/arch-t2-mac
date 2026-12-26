@@ -31,10 +31,10 @@ December 2026.
 - The AMD GPU never suspends by itself: the driver logs `Runtime PM not available`. Do not force
   `amdgpu.runpm=1`, it hangs this model
   ([omacom/omarchy#14664](https://github.com/omacom/omarchy/issues/14664)).
-- `gpu/gpu.sh off-once` really cuts power to the GPU: sensor PZ2G drops to 0.1 W. The Mac without
+- `gpu/gpu.sh off-once` cuts power to the GPU: sensor PZ2G drops to 0.1 W. The Mac without
   the CPU then draws 10.3 W instead of 13.4 W. Compare without the CPU, because its share changes
   more than the GPU saves.
-- Closing the lid with the GPU off hung the Mac, so the script now blocks sleep in that state.
+- Closing the lid with the GPU off hung the Mac, so the script blocks sleep in that state.
 - Both Thunderbolt controllers stay active and draw about 6 W with nothing connected. The driver
   lets only USB4 hosts suspend (`drivers/thunderbolt/tb.c`).
 
@@ -47,8 +47,6 @@ December 2026.
 
 ## Packages
 
-- `t2strap` 1.5.0 was not used: its source asks for `apple-bcm-firmware`, which is not in the
-  repository.
 - Fan control needs `t2fanrd` r21 or newer.
 
 ## Not tested
@@ -57,4 +55,3 @@ December 2026.
 - installation without encryption, except in a virtual machine
 - booting `linux-t2-prev`
 - `arch-setup.sh sleepfix` and `intel off`
-- battery use during sleep
