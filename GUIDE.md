@@ -96,7 +96,7 @@ and Data volumes and then on their container.
    installer checks their labels.
 
    ```sh
-   cp arch-plan/arch-*.sh /Volumes/LINUXBOOT/
+   cp install/arch-*.sh /Volumes/LINUXBOOT/
    ```
 4. Reboot into macOS once to make sure that it still starts.
 

@@ -13,8 +13,8 @@ Start with [GUIDE.md](GUIDE.md). Known problems are in [NOTES.md](NOTES.md).
 | File | What it does |
 |---|---|
 | [write-usb.sh](write-usb.sh) | Writes the ISO to a USB stick in macOS and verifies it |
-| [arch-plan/arch-install.sh](arch-plan/arch-install.sh) | Installs Arch from the live system, with or without encryption |
-| [arch-plan/arch-setup.sh](arch-plan/arch-setup.sh) | Sets up KDE Plasma, sound, Touch Bar, graphics and sleep after the first boot |
+| [install/arch-install.sh](install/arch-install.sh) | Installs Arch from the live system, with or without encryption |
+| [install/arch-setup.sh](install/arch-setup.sh) | Sets up KDE Plasma, sound, Touch Bar, graphics and sleep after the first boot |
 | [sound/sound.sh](sound/sound.sh) | Processes the sound of the built-in speakers, which are dull without it |
 | [fixes/fixes.sh](fixes/fixes.sh) | Makes fast trackpad swipes register and text consoles visible |
 | [gpu/gpu.sh](gpu/gpu.sh) | Measures power use and can turn the AMD GPU off for one boot |

@@ -143,7 +143,6 @@ release_target() {
   if [[ -e /dev/mapper/root ]]; then cryptsetup close root; fi
 }
 
-# Checks
 (( EUID == 0 )) || die 'Run this as root.'
 # The default console font is tiny on a Retina display.
 if [[ $(tty 2>/dev/null) == /dev/tty* ]]; then setfont ter-v32b 2>/dev/null || true; fi
@@ -179,7 +178,6 @@ online || connect_wifi
 ok 'online'
 timedatectl set-ntp true 2>/dev/null || true
 
-# Questions
 say 'A few questions'
 while :; do
   ask USERNAME 'User name (lowercase Latin letters)' '' '^[a-z][a-z0-9_-]{0,30}$'
@@ -212,7 +210,6 @@ END
 ask go 'Erase these two partitions and install Arch? yes/no' '' '^(yes|no)$'
 [[ $go == yes ]] || { echo 'Nothing was changed.'; exit 0; }
 
-# Installation
 exec > >(tee "$LOG") 2>&1
 
 say 'Updating the live system keyring'
