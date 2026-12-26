@@ -183,6 +183,23 @@ the environment variables. Steam and the KDE menu entry were not tested here.
 
 This does not work after `gpu/gpu.sh off-once`, because the AMD GPU has no power then.
 
+### Video in Firefox
+
+YouTube may send AV1, which the Intel GPU cannot decode, so the CPU does the work. Open
+`about:config`, set `media.av1.enabled` to `false` and reload the video. YouTube then sent VP9 here.
+A site that has only AV1 video may stop playing.
+
+### Automatic brightness
+
+Turn it on in the KDE display settings or with this command:
+
+```sh
+kscreen-doctor output.eDP-1.autoBrightness.enable
+```
+
+The screen may jump to full brightness. Set the level you like, then do it again in brighter and
+darker light. KDE remembers each level together with the light around you.
+
 ### Speakers
 
 The Mac has two woofers and a tweeter on each side. Without processing, stereo sound reaches only

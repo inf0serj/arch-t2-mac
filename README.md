@@ -44,7 +44,10 @@ Tested in December 2026 with `linux-t2` 7.3.9, KDE Plasma 6.8 on Wayland and mac
 | Sleep | Woke up 11 times out of 11 with both GPUs on, once after 9.5 hours on the charger and once with an external monitor |
 | External monitors | One monitor works at up to 4K 60 Hz through the AMD GPU, also with the lid closed |
 | USB-C ports | All four charge the Mac and drive a monitor. USB 3 reached 10 Gbit/s on both sides after `fixes/fixes.sh usb on` |
-| Battery use during sleep, Touch ID | Not tested |
+| Automatic screen brightness | KDE learned two brightness levels from the light sensor |
+| Video in Firefox | The Intel GPU decodes VP9. AV1 has to be turned off, see [the guide](GUIDE.md#video-in-firefox) |
+| Touch ID | `fprintd-verify` accepted a finger enrolled in macOS and rejected another one. Logging in with it was not tested, see [the notes](NOTES.md#touch-id) |
+| Battery use during sleep | Not tested |
 
 ## License
 

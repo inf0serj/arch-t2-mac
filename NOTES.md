@@ -70,6 +70,27 @@ December 2026.
   | 8 | 10.80 V, 11.2 A, stopped by the test | 11.46 V, 6.0 A |
   | 16 | not run | 11.40 V, 6.0 A |
 
+- `/sys/class/power_supply/macsmc-battery/charge_control_end_threshold` accepts a charge limit such
+  as 80. Whether charging stops there was not tested.
+
+## Video and light sensor
+
+- One 1080p30 YouTube video in Firefox 162. The first codec was not checked, but the CPU decoded it:
+  the decoder process used 68% of a core and the GPU video engine was idle. With AV1 off YouTube sent
+  VP9, the video engine worked and the process used 2%.
+- The light sensor reports about 1000 times too many lux. KDE learns from relative values, so
+  automatic brightness is not affected.
+
+## Touch ID
+
+- Tested with [touchid-cachyos](https://github.com/ShawnCockburn/touchid-cachyos), which packages the
+  KAIT2EN daemon. It uses fingers enrolled in macOS and cannot add new ones.
+- After installing, the T2 network link was down. Unbinding and binding `cdc_ncm` brought it up
+  without a reboot.
+- Do not test a wrong finger more than once. After five rejections the sensor stopped reading any
+  finger. This looks like the T2 lockout, which a password login in macOS should clear. That was not
+  tested.
+- When the finger failed, `sudo` asked for the password and accepted it.
 
 ## Sound
 
@@ -91,3 +112,4 @@ December 2026.
 - installation without encryption, except in a virtual machine
 - booting `linux-t2-prev`
 - `arch-setup.sh sleepfix` and `intel off`
+- Touch ID for `sudo`, system prompts and the lock screen, and after sleep
