@@ -8,7 +8,8 @@ from the [t2linux](https://wiki.t2linux.org/) project.
 > outside the Mac. This setup was tested on one machine and comes with no warranty, so
 > read the scripts before you run them.
 
-Start with [GUIDE.md](GUIDE.md). Known problems are in [NOTES.md](NOTES.md).
+To install Arch, follow [install/README.md](install/README.md). To set up the hardware afterwards, see
+[GUIDE.md](GUIDE.md). Measurements and known problems are in [NOTES.md](NOTES.md).
 
 | File | What it does |
 |---|---|
