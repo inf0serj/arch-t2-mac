@@ -15,6 +15,7 @@ Start with [GUIDE.md](GUIDE.md).
 | [write-usb.sh](write-usb.sh) | Writes the ISO to a USB stick in macOS and verifies it |
 | [arch-plan/arch-install.sh](arch-plan/arch-install.sh) | Installs Arch from the live system, with or without encryption |
 | [arch-plan/arch-setup.sh](arch-plan/arch-setup.sh) | Sets up KDE Plasma, sound, Touch Bar, graphics and sleep after the first boot |
+| [sound/sound.sh](sound/sound.sh) | Processes the sound of the built-in speakers, which are dull without it |
 
 The installer refuses to run on any other model. It expects exactly four partitions
 with known types and labels, and writes nothing until you answer `yes`.
@@ -30,7 +31,7 @@ Tested in December 2026 with `linux-t2` 7.3.9, KDE Plasma 6.8 on Wayland and mac
 | Hardware | Status |
 |---|---|
 | Keyboard, trackpad, camera, microphone | Work |
-| Speakers | Work, but sound dull |
+| Speakers | Work, but need `sound/sound.sh on` to sound right |
 | Headphones | Work, the sound switches to them and back |
 | Wi-Fi (BCM4364), Bluetooth | Work, with firmware taken from the macOS partition |
 | Touch Bar | Works after a fix that `arch-setup.sh` applies |
@@ -42,4 +43,5 @@ Tested in December 2026 with `linux-t2` 7.3.9, KDE Plasma 6.8 on Wayland and mac
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE). The speaker profile is not part of this repository: `sound.sh` downloads it from
+KAIT2EN, and it is under GPL-3.0-or-later.

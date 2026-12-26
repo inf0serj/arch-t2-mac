@@ -137,6 +137,9 @@ and will not contain them.
 
 Make one change at a time and reboot after each, so that you can tell which one caused a problem.
 
+The installer copied only `arch-setup.sh` to your home folder. For the other scripts below,
+download this repository to the Mac and run them from its folder.
+
 - `./arch-setup.sh tune` turns on a firewall, compressed swap and package cache cleanup. It also
   makes the GRUB menu text larger, adds an entry for the fallback kernel, removes the entries that
   would write to Apple's NVRAM and stops NetworkManager from trying to connect to the T2 chip. For
@@ -149,6 +152,30 @@ Make one change at a time and reboot after each, so that you can tell which one 
   sudo pacman -S --needed power-profiles-daemon wireless-regdb vulkan-radeon vulkan-intel intel-media-driver
   sudo systemctl enable --now power-profiles-daemon
   ```
+
+### Speakers
+
+The Mac has two woofers and a tweeter on each side. Without processing, stereo sound reaches only
+one woofer per side. `sound/sound.sh on` turns on the profile that
+[KAIT2EN](https://github.com/kaiT2en/KaiT2en-Fedora) made for this model:
+
+```sh
+sudo pacman -S --needed python lsp-plugins-lv2
+yay -S --needed --removemake bankstown   # from the AUR; yay is an AUR helper, install it first
+./sound/sound.sh on
+```
+
+> **Warning:** wrong processing can damage speakers permanently. The script refuses other
+> models and first measures all six channels without a sound. That is not a guarantee.
+
+The volume starts at 25%. Raise it slowly. In the list of outputs pick MacBook Pro Speakers; the
+other speaker entry is the unprocessed one. `sound/sound.sh off` turns the processing off.
+
+After an update of `lsp-plugins-lv2` or `bankstown`, run `./sound/sound.sh check`. It plays nothing
+aloud. If it fails, run `./sound/sound.sh off`.
+
+If the speakers go silent after you start the Mac with a USB sound card plugged in, the cards may
+have swapped names. Run `./sound/sound.sh on` again. This case was not tested.
 
 ## 8. Test sleep
 
