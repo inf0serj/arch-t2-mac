@@ -22,6 +22,9 @@ December 2026.
   | Intel | 9 fps | 24 W with the CPU | 73 °C |
   | AMD | 83 fps | 37 to 41 W | 76 °C |
 
+  Ten minutes on the AMD GPU, without an external monitor, also gave no errors. It held 1228 MHz and
+  83 fps, and the hottest sensor stopped rising at 80 °C.
+
 ## Sleep
 
 - Use `deep`, not `s2idle`. Without a power cut the AMD GPU does not resume and logs SMU error -62
@@ -60,9 +63,7 @@ December 2026.
   Runs differ by about 7%, so the speeds are equal within the error. The limit survives a reboot
   and sleep.
 - The short-term CPU limit is 125 W. A battery with 74% of its capacity left, charged to 97-99%,
-  sagged under it. `fixes/90-battery-cpu-bursts.rules` sets 45 W on battery and 125 W on the
-  charger. It switched both ways when the charger was plugged in and out. The long-term limit was
-  45 W in both runs:
+  sagged under it. The long-term limit was 45 W in both runs:
 
   | Threads | 125 W bursts | 45 W bursts |
   |---|---|---|
@@ -70,8 +71,15 @@ December 2026.
   | 8 | 10.80 V, 11.2 A, stopped by the test | 11.46 V, 6.0 A |
   | 16 | not run | 11.40 V, 6.0 A |
 
-- `/sys/class/power_supply/macsmc-battery/charge_control_end_threshold` accepts a charge limit such
-  as 80. Whether charging stops there was not tested.
+  `fixes/90-battery-cpu-bursts.rules` sets 45 W on battery and 125 W on the charger. It switched both
+  ways when the charger was plugged in and out. After the charger was unplugged during sleep the
+  limit stayed at 125 W, so `fixes/battery-cpu-bursts.service` checks again on every wake-up. With
+  it the limit was 45 W after the same test.
+- `/sys/class/power_supply/macsmc-battery/charge_control_end_threshold` accepts a charge limit. With
+  80 charging stopped at 76%, with 90 at 85%. When the charger was plugged in at 75% with a limit of
+  80, charging did not start for two minutes. Write 100 to charge fully. The limit was gone after a
+  reboot through macOS. `fixes/fixes.sh charge 90` sets it again on every boot, which was not
+  tested yet.
 
 ## Video and light sensor
 
@@ -88,9 +96,16 @@ December 2026.
 - After installing, the T2 network link was down. Unbinding and binding `cdc_ncm` brought it up
   without a reboot.
 - Do not test a wrong finger more than once. After five rejections the sensor stopped reading any
-  finger. This looks like the T2 lockout, which a password login in macOS should clear. That was not
-  tested.
-- When the finger failed, `sudo` asked for the password and accepted it.
+  finger. A password login in macOS cleared that. A forced power-off can also lock Touch ID until such
+  a login, according to the package author.
+- `sudo` and system prompts accept the finger after `sudo t2-touchid-pam enable`. The KDE lock screen
+  needs only `fprintd-enroll`.
+- When the finger failed, `sudo` asked for the password and accepted it. While it waits for the finger,
+  typed characters show on the screen and do not reach the password prompt. Three failed attempts
+  block the password for 10 minutes. If the finger does not work, run `sudo t2-touchid-pam disable`.
+- `arch-mact2` has another package named `t2-touchid`. An upgrade replaces the one above with it, and
+  its install script adds the finger to `/etc/pam.d/system-local-login`. To prevent that, put
+  `t2-touchid` in `IgnorePkg` in `/etc/pacman.conf`.
 
 ## Sound
 
@@ -104,6 +119,11 @@ December 2026.
 - Bluetooth sound broke up while MagicPods 1.0.5 kept scanning for devices. Turning off "Headphones
   animation" in its settings stopped the scan and the dropouts. To see if something is scanning, run
   `bluetoothctl show | grep Discovering`.
+- With MagicPods, AirPods have two microphones. While microphones were being switched in Discord, the
+  AirPods went into headset mode. MagicPods Virtual Mic does not work in that mode, and the AirPods
+  disconnected about 20 s later. Turn the automatic switch off and use MagicPods Virtual Mic:
+  `wpctl settings --save bluetooth.autoswitch-to-headset-profile false`. Without MagicPods the AirPods
+  microphone will then not turn on by itself.
 
 ## Packages
 
@@ -115,4 +135,3 @@ December 2026.
 - installation without encryption, except in a virtual machine
 - booting `linux-t2-prev`
 - `arch-setup.sh sleepfix` and `intel off`
-- Touch ID for `sudo`, system prompts and the lock screen, and after sleep
