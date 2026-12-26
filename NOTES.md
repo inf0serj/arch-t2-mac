@@ -24,6 +24,8 @@ December 2026.
 
   Ten minutes on the AMD GPU, without an external monitor, also gave no errors. It held 1228 MHz and
   83 fps, and the hottest sensor stopped rising at 80 °C.
+  With a 4K 60 Hz monitor it reached 86 °C in ten minutes without errors. With a video playing on
+  that monitor, the test stopped itself at 95 °C after about a minute and a half.
 
 ## Sleep
 
@@ -78,8 +80,8 @@ December 2026.
 - `/sys/class/power_supply/macsmc-battery/charge_control_end_threshold` accepts a charge limit. With
   80 charging stopped at 76%, with 90 at 85%. When the charger was plugged in at 75% with a limit of
   80, charging did not start for two minutes. Write 100 to charge fully. The limit was gone after a
-  reboot through macOS. `fixes/fixes.sh charge 90` sets it again on every boot, which was not
-  tested yet.
+  reboot through macOS. `fixes/fixes.sh charge 90` adds a rule that sets it on every boot.
+  After a reboot from Arch to Arch it was still 90. With macOS in between the rule was not tested.
 
 ## Video and light sensor
 
@@ -119,6 +121,7 @@ December 2026.
 - Bluetooth sound broke up while MagicPods 1.0.5 kept scanning for devices. Turning off "Headphones
   animation" in its settings stopped the scan and the dropouts. To see if something is scanning, run
   `bluetoothctl show | grep Discovering`.
+- The headset microphone works when the headset was plugged in before startup.
 - With MagicPods, AirPods have two microphones. While microphones were being switched in Discord, the
   AirPods went into headset mode. MagicPods Virtual Mic does not work in that mode, and the AirPods
   disconnected about 20 s later. Turn the automatic switch off and use MagicPods Virtual Mic:
