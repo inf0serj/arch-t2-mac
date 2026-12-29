@@ -36,6 +36,8 @@ December 2026.
 - Others report losing Wi-Fi after sleep without
   [t2linux/linux-t2-patches#91](https://github.com/t2linux/linux-t2-patches/pull/91). Here it
   survived 9.5 hours of sleep.
+- A night on battery, 11 hours 49 minutes in `deep`, took the charge from 83.0% to 72.6%, or
+  about 0.7 W with a battery that holds 78 Wh.
 - `rtcwake` does not work, because the RTC has no wake alarm.
 
 ## Power

@@ -43,13 +43,13 @@ Tested in December 2026 with `linux-t2` 7.3.9, KDE Plasma 6.8 on Wayland and mac
 | Fans | Work with `t2fanrd` |
 | Built-in display on the Intel GPU | Works |
 | AMD GPU for programs | Works with `DRI_PRIME=1`, see [the guide](GUIDE.md#run-a-program-on-the-amd-gpu). Ran 10 minutes of full compute load without errors. Games were not tested |
-| Sleep | Woke up 17 times out of 17 with both GPUs on, once after 9.5 hours on the charger and once with an external monitor |
+| Sleep | Woke up 18 times out of 18 with both GPUs on, once after 9.5 hours on the charger, once after a night on battery and once with an external monitor |
 | External monitors | One monitor works at up to 4K 60 Hz through the AMD GPU, also with the lid closed |
 | USB-C ports | All four charge the Mac and drive a monitor. USB 3 reached 10 Gbit/s on both sides after `fixes/fixes.sh usb on` |
 | Automatic screen brightness | KDE learned two brightness levels from the light sensor |
 | Video in Firefox | The Intel GPU decodes VP9. AV1 has to be turned off, see [the guide](GUIDE.md#video-in-firefox) |
-| Touch ID | Works for `sudo`, system prompts and the lock screen with fingers enrolled in macOS, see [the notes](NOTES.md#touch-id). Also worked after a short sleep |
-| Battery use during sleep | Not tested |
+| Touch ID | Works for `sudo`, system prompts and the lock screen with fingers enrolled in macOS, see [the notes](NOTES.md#touch-id). Also worked after a night of sleep |
+| Battery use during sleep | 10% in 11 hours 49 minutes, or 0.9% per hour |
 
 ## License
 
