@@ -17,7 +17,8 @@ CPU=/etc/udev/rules.d/90-cpu-power-limit.rules
 BATTERY=/etc/udev/rules.d/90-battery-cpu-bursts.rules
 BATTERY_WAKE=/etc/systemd/system/battery-cpu-bursts.service
 CPU_BURST=/sys/class/powercap/intel-rapl:0/constraint_1_power_limit_uw
-CHARGE=/etc/udev/rules.d/90-charge-limit.rules
+CHARGE=/etc/systemd/system/charge-limit.service
+CHARGE_RULE=/etc/udev/rules.d/90-charge-limit.rules # from older versions of this script
 CHARGE_LIMIT=/sys/class/power_supply/macsmc-battery/charge_control_end_threshold
 CPU_LIMIT=/sys/class/powercap/intel-rapl:0/constraint_0_power_limit_uw
 
@@ -90,15 +91,16 @@ case "${1:-}:${2:-}" in
     echo 125000000 | sudo tee "$CPU_BURST" >/dev/null
     echo 'Removed. The burst limit is 125 W again.' ;;
   charge:[5-9][0-9])
-    # Only on add, so that a value written by hand stays until the next boot.
-    printf 'ACTION=="add", SUBSYSTEM=="power_supply", KERNEL=="macsmc-battery", ATTR{charge_control_end_threshold}="%s"\n' "$2" |
-      sudo tee "$CHARGE" >/dev/null
-    sudo udevadm control --reload
+    sudo rm -f "$CHARGE_RULE"
+    sed "s/LIMIT/$2/g" charge-limit.service | sudo tee "$CHARGE" >/dev/null
+    sudo systemctl daemon-reload
+    sudo systemctl enable --quiet charge-limit.service
     echo "$2" | sudo tee "$CHARGE_LIMIT" >/dev/null
     echo "Done. The charge limit is $2 now and after every boot." ;;
   charge:off)
-    sudo rm -f "$CHARGE"
-    sudo udevadm control --reload
+    if [[ -e $CHARGE ]]; then sudo systemctl disable --quiet charge-limit.service; fi
+    sudo rm -f "$CHARGE" "$CHARGE_RULE"
+    sudo systemctl daemon-reload
     echo 100 | sudo tee "$CHARGE_LIMIT" >/dev/null
     echo 'Removed. The battery charges fully again.' ;;
   *) sed -n '2,8p' fixes.sh; exit 2 ;;

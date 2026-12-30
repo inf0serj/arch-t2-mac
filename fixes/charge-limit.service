@@ -1,0 +1,15 @@
+# A udev rule set this at boot, but the limit was 0 afterwards. Write it until it holds.
+[Unit]
+Description=Stop charging a few percent below LIMIT
+
+[Service]
+Type=exec
+ExecStart=/bin/sh -c 'f=/sys/class/power_supply/macsmc-battery/charge_control_end_threshold; \
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do \
+    old=$$(cat $$f); echo LIMIT > $$f; sleep 10; new=$$(cat $$f); \
+    echo "try $$i: $$old before, $$new after 10 s"; \
+    [ "$$new" = LIMIT ] && exit 0; \
+  done; exit 1'
+
+[Install]
+WantedBy=multi-user.target

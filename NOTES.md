@@ -82,8 +82,13 @@ December 2026.
 - `/sys/class/power_supply/macsmc-battery/charge_control_end_threshold` accepts a charge limit. With
   80 charging stopped at 76%, with 90 at 85%. When the charger was plugged in at 75% with a limit of
   80, charging did not start for two minutes. Write 100 to charge fully. The limit was gone after a
-  reboot through macOS. `fixes/fixes.sh charge 90` adds a rule that sets it on every boot.
-  After a reboot from Arch to Arch it was still 90. With macOS in between the rule was not tested.
+  reboot through macOS. A udev rule for the battery device did not help: after one boot the
+  limit was 0 and the battery charged to 100%. The same rule worked when triggered by hand later.
+  `fixes/fixes.sh charge 90` now installs a service that writes the limit until it holds. After a
+  reboot with the limit left at 100 it set 90 on the first try, and 9 hours later the limit was still
+  90, with charging stopped at 86%. A boot after macOS was not tested.
+- Charging started right away when the charger was plugged in at 15%. Before that the Mac drew up to
+  67 W at about 25% charge without shutting down.
 
 ## Video and light sensor
 
