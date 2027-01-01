@@ -56,6 +56,8 @@ def raw_mic():
 def config(folder):
     graph = load(folder)
     graph["node.description"] = "MacBook Pro Speakers"
+    # 25% on the volume slider until sound.sh sets it. The profile starts at 0.75.
+    graph["capture.props"]["state.default-volume"] = 0.25 ** 3
     # Never fall back to another output.
     # It goes away while headphones are plugged in. linger: wait for it instead of being removed.
     graph["playback.props"].update({"target.object": raw_speakers(), "node.dont-move": True,
