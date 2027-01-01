@@ -69,7 +69,7 @@ December 2026.
 
   Runs differ by about 7%, so the speeds are equal within the error. The limit survives a reboot
   and sleep.
-- The short-term CPU limit is 125 W. A battery with 74% of its capacity left, charged to 97-99%,
+- The short-term CPU limit is 125 W. A battery with 74% of its capacity left, charged to 97 to 99%,
   sagged under it. The long-term limit was 45 W in both runs:
 
   | Threads | 125 W bursts | 45 W bursts |
@@ -84,12 +84,12 @@ December 2026.
   it the limit was 45 W after the same test.
 - `/sys/class/power_supply/macsmc-battery/charge_control_end_threshold` accepts a charge limit. With
   80 charging stopped at 76%, with 90 at 85%. When the charger was plugged in at 75% with a limit of
-  80, charging did not start for two minutes. Write 100 to charge fully. The limit was gone after a
-  reboot through macOS. A udev rule for the battery device did not help: after one boot the
-  limit was 0 and the battery charged to 100%. The same rule worked when triggered by hand later.
-  `fixes/fixes.sh charge 90` now installs a service that writes the limit until it holds. After a
-  reboot with the limit left at 100 it set 90 on the first try, and 9 hours later the limit was still
-  90, with charging stopped at 86%. A boot after macOS was not tested.
+  80, charging did not start for two minutes. Write 100 to charge fully.
+- The limit does not always survive a boot: it was gone after a reboot through macOS, and once it
+  was 0 after a plain boot. `fixes/fixes.sh charge 90` installs a service that writes the limit at
+  boot until it holds. A udev rule that wrote it once was not enough. After a reboot with the limit
+  at 100 the service set 90 on the first try, and 9 hours later it was still 90, with charging
+  stopped at 86%. A boot after macOS was not tested.
 - Charging started right away when the charger was plugged in at 15%. Before that the Mac drew up to
   67 W at about 25% charge without shutting down.
 
@@ -113,7 +113,8 @@ December 2026.
 - `sudo` and system prompts accept the finger after `sudo t2-touchid-pam enable`. The KDE lock screen
   needs only `fprintd-enroll`.
 - When the finger failed, `sudo` asked for the password and accepted it. While it waits for the finger,
-  typed characters show on the screen and do not reach the password prompt. Three failed attempts
+  typed characters show on the screen and do not reach the password prompt, so do not type the
+  password until it asks. Three failed attempts
   block the password for 10 minutes. If the finger does not work, run `sudo t2-touchid-pam disable`.
 - `arch-mact2` has another package named `t2-touchid`. An upgrade replaces the one above with it, and
   its install script adds the finger to `/etc/pam.d/system-local-login`. To prevent that, put

@@ -4,11 +4,11 @@ For a MacBookPro16,1 with a Radeon Pro 5300M. Open this page on your phone, beca
 the Mac will be busy. The internal disk stays unchanged until
 [section 4](#4-partition-the-disk).
 
-This is the layout you will end up with on a 500 GB SSD:
+The layout on a 500 GB SSD after the installation:
 
 | Partition | Contents | Size | What happens to it |
 |---|---|---|---|
-| p1 | Apple EFI partition | 315 MB | gets one bootloader file |
+| p1 | Apple EFI partition | 315 MB | gets one bootloader file; one already there is kept as a copy |
 | p2 | macOS (APFS) | 338 GB | shrunk in macOS, not modified from Linux |
 | p3 | `LINUXBOOT` | 2 GB | becomes `/boot` |
 | p4 | `LINUX` | 160 GB | becomes `/`, encrypted if you want |

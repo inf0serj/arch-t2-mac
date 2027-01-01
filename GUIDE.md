@@ -17,8 +17,10 @@ can tell which one caused a problem.
 - `./gpu/gpu.sh off-once` cuts power to the AMD GPU during the next boot. At idle that saved about
   3 W out of 20 W here. External monitors do not work in this mode, and the script blocks sleep,
   because the Mac did not wake up with the GPU off. Another reboot brings everything back.
-  `./gpu/gpu.sh measure` shows what each part of the Mac draws.
-- Graphics drivers and power profiles are separate packages:
+  `./gpu/gpu.sh undo` cancels the request before that boot and removes the service.
+  `./gpu/gpu.sh measure` shows what each part of the Mac draws, and `./gpu/gpu.sh check` shows which
+  GPU drives each display.
+- Graphics drivers, power profiles and Wi-Fi regulatory data are separate packages:
 
   ```sh
   sudo pacman -S --needed power-profiles-daemon wireless-regdb vulkan-radeon vulkan-intel intel-media-driver
@@ -125,7 +127,8 @@ sleep until you have tested it. Here it worked with the display on the Intel GPU
 `./install/arch-setup.sh intel on` and reboot first.
 
 1. Run `cat /sys/power/mem_sleep`. It must show `[deep]` in brackets. With `s2idle` the AMD
-   GPU does not come back.
+   GPU does not come back. If `s2idle` is in brackets, `echo deep | sudo tee /sys/power/mem_sleep`
+   selects `deep` until the next reboot. That was not needed here.
 2. Save your work and try one sleep by hand, while KDE still cannot start it on its own:
 
    ```sh
@@ -160,6 +163,7 @@ If that does not start either, pick `Arch Linux LTS (repair)`, which `./install/
 adds to the main menu. It starts `linux-lts-t2` with `nomodeset` and the display on AMD, because that
 kernel does not have the fix for the 5300M. The desktop works, at a lower resolution. Do not
 start `linux-lts-t2` from Advanced options: those entries have no `nomodeset`.
+`./install/arch-setup.sh lts off` removes the entry, `lts on` adds it again.
 
 To go back to the old kernel permanently, boot `linux-t2-prev` and install the old package:
 
@@ -170,4 +174,4 @@ sudo pacman -U --overwrite '/usr/lib/modules/*' /var/cache/pacman/pkg/linux-t2-V
 ### The battery does not charge below 30%
 
 This is a [known problem](https://github.com/t2linux/kernel/issues/26). Unplug the cable and
-plug it in again.
+plug it in again. It did not happen here: charging started at 15%.
