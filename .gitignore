@@ -4,3 +4,5 @@
 *.iso
 .env*
 __pycache__/
+*.local.*
+notes-archive-*.md
