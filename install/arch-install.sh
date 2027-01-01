@@ -181,14 +181,14 @@ timedatectl set-ntp true 2>/dev/null || true
 say 'A few questions'
 while :; do
   ask USERNAME 'User name (lowercase Latin letters)' '' '^[a-z][a-z0-9_-]{0,30}$'
-  getent passwd "$USERNAME" >/dev/null || break
+  getent passwd "$USERNAME" >/dev/null || getent group "$USERNAME" >/dev/null || break
   warn "The name $USERNAME is taken by the system, pick another."
 done
-ask_secret PASSWORD 'Password for login and sudo' 6
+ask_secret PASSWORD 'Password for login and sudo' 8
 ask HOST 'Computer name' 'archmac' '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$'
 while :; do
   ask ZONE 'Time zone, for example Europe/Berlin' 'UTC' '^[A-Za-z0-9_+/-]+$'
-  [[ -f /usr/share/zoneinfo/$ZONE ]] && break
+  [[ $(head -c4 "/usr/share/zoneinfo/$ZONE" 2>/dev/null) == TZif ]] && break
   warn 'No such time zone.'
 done
 echo 'Encryption protects your files if the Mac is lost. You will type the password at'
@@ -265,7 +265,7 @@ say 'Checking the Wi-Fi firmware'
 has_fw() { compgen -G "$1/usr/lib/firmware/brcm/*4364b3*" >/dev/null; }
 if ! has_fw /mnt && has_fw ''; then
   mkdir -p /mnt/usr/lib/firmware/brcm
-  cp -n /usr/lib/firmware/brcm/*4364b3* /mnt/usr/lib/firmware/brcm/
+  cp /usr/lib/firmware/brcm/*4364b3* /mnt/usr/lib/firmware/brcm/
 fi
 WIFI=yes
 if has_fw /mnt; then ok 'in place'; else WIFI=no; warn 'No firmware, Wi-Fi will not work in the new system.'; fi
@@ -422,6 +422,6 @@ cat <<END
   2. Remove the USB stick, hold Option and pick EFI Boot on the internal disk.
   3. Log in as $USERNAME and run: ./arch-setup.sh
 END
-cp "$LOG" /mnt/var/log/arch-install.log
+install -m600 "$LOG" /mnt/var/log/arch-install.log
 sync
 release_target
