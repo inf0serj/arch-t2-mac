@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Power use of the AMD GPU. Run as a regular user:
 #   ./gpu.sh check       which GPU drives what, and whether AMD has power
-#   ./gpu.sh measure     measure the power the whole Mac draws, about 40 seconds
+#   ./gpu.sh measure     measure the power the whole Mac draws, about 45 seconds
 #   ./gpu.sh off-once    turn AMD off and block sleep during the next boot only
 #   ./gpu.sh undo        cancel that and remove the service
 set -euo pipefail
@@ -37,6 +37,7 @@ rail() {
 
 measure() {
   local n=${1:-40} i key files=()
+  [[ $n =~ ^[1-9][0-9]*$ ]] || die 'measure takes a number of seconds.'
   for key in PSTR PZ1G PZ2G PM0C POLR PORR; do files+=("$(rail "$key")"); done
   check
   echo "up $(( $(cut -d. -f1 /proc/uptime) / 60 )) min, brightness $(num /sys/class/backlight/gmux_backlight/brightness), battery $(num $PS/macsmc-battery/capacity)%, charger $(num $PS/macsmc-ac/online)"
@@ -70,7 +71,7 @@ case "${1:-}" in
   check) check ;;
   measure) measure "${2:-}" ;;
   off-once)
-    grep -qw 'apple_gmux.force_igd=1' /proc/cmdline || die 'The display is on AMD. Run arch-setup.sh intel on and reboot first.'
+    grep -qw 'apple_gmux.force_igd=1' /proc/cmdline || die 'The display is on AMD. Run install/arch-setup.sh intel on and reboot first.'
     sudo install -D -m755 "$HERE/amd-off" /usr/local/lib/amd-off
     sudo install -D -m644 "$HERE/amd-off.service" /etc/systemd/system/amd-off.service
     sudo systemctl daemon-reload
