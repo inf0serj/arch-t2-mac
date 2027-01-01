@@ -19,6 +19,8 @@ import wave
 RATE = 48000
 WOOFERS, TWEETERS = (0, 1, 3, 4), (2, 5)
 PROBE = "arch-t2-mac-probe"
+# If the probe dies, a test stream must end. Otherwise it moves to the real speakers.
+STAY = "node.dont-fallback=true node.dont-reconnect=true"
 
 
 def load(folder):
@@ -88,14 +90,15 @@ def db(x):
 
 
 def measure(path):
-    """Level and peak of each channel, first second skipped while the plugins settle."""
+    """Level of each channel after the first second, while the plugins settle, and its peak overall."""
     with wave.open(path) as f:
         n = f.getnchannels()
-        data = array.array("i", f.readframes(f.getnframes()))[RATE * n:]
+        data = array.array("i", f.readframes(f.getnframes()))
     out = []
     for c in range(n):
         ch = data[c::n]
-        out.append((db(math.sqrt(sum((x / 2**31) ** 2 for x in ch) / max(1, len(ch)))),
+        body = ch[RATE:]
+        out.append((db(math.sqrt(sum((x / 2**31) ** 2 for x in body) / max(1, len(body)))),
                     max((abs(x) / 2**31 for x in ch), default=0)))
     return out
 
@@ -148,20 +151,25 @@ def check(folder):
                 src, dst = os.path.join(tmp, "in.wav"), os.path.join(tmp, "out.wav")
                 write_signal(src, sample)
                 rec = subprocess.Popen(
-                    ["pw-record", "--target", PROBE, "-P", "{ stream.capture.sink=true }", "--channels", "6",
+                    ["pw-record", "--target", PROBE, "-P", "{ stream.capture.sink=true " + STAY + " }",
+                     "--channels", "6",
                      "--channel-map", "AUX0,AUX1,AUX2,AUX3,AUX4,AUX5", "--rate", str(RATE),
                      "--format", "s32", dst])
-                time.sleep(0.5)
-                run("pw-play", "--target", PROBE + "-in", src)
-                rec.terminate()
-                rec.wait(timeout=5)
+                try:
+                    time.sleep(0.5)
+                    run("pw-play", "--target", PROBE + "-in", "-P", "{ " + STAY + " }", src)
+                finally:
+                    rec.terminate()
+                    rec.wait(timeout=5)
                 results[name] = measure(dst)
         finally:
-            if host:
-                host.terminate()
-                host.wait(timeout=5)
-            if null:
-                run("pactl", "unload-module", null)
+            try:
+                if host:
+                    host.terminate()
+                    host.wait(timeout=5)
+            finally:
+                if null:
+                    run("pactl", "unload-module", null)
 
     print(f"{'level, dB':15}" + "".join(f"{c:>10}" for c in
           ("woofer L", "woofer L", "tweeter L", "woofer R", "woofer R", "tweeter R")))
