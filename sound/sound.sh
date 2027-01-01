@@ -67,7 +67,7 @@ case "${1:-}${2:+ $2}" in
     restart
     if ! pactl list short sinks | grep 'audio_effect.t2-161-speakers' >/dev/null; then
       rm -f "$PIPEWIRE" "$WIREPLUMBER" "$HOOK"; restart
-      echo 'The processed output did not appear, everything is back as it was.' >&2; exit 1
+      echo 'The processed output did not appear. The processing is off now.' >&2; exit 1
     fi
     if [[ $first == yes ]]; then
       pactl set-sink-volume audio_effect.t2-161-speakers 25%
@@ -83,7 +83,7 @@ case "${1:-}${2:+ $2}" in
     restart
     if ! pactl list short sources | grep 'audio_effect.t2-161-mic' >/dev/null; then
       rm -f "$MIC" "$MIC_RULE"; restart
-      echo 'The processed microphone did not appear, everything is back as it was.' >&2; exit 1
+      echo 'The processed microphone did not appear. Its processing is off now.' >&2; exit 1
     fi
     echo 'On. Pick MacBook Pro Microphone in programs that do not use the default one.' ;;
   'mic off') rm -f "$MIC" "$MIC_RULE"; restart; echo 'Off.' ;;
