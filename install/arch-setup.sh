@@ -30,8 +30,8 @@ online() {
 
 set_params() { # set_params on|off "parameters"
   local line w words=()
+  grep -q '^GRUB_CMDLINE_LINUX=".*"$' "$GRUB" || die "Cannot parse GRUB_CMDLINE_LINUX in $GRUB."
   line=$(sed -n 's/^GRUB_CMDLINE_LINUX="\(.*\)"$/\1/p' "$GRUB")
-  [[ -n $line ]] || die "Cannot parse GRUB_CMDLINE_LINUX in $GRUB."
   for w in $line; do
     if [[ " $2 " != *" $w "* ]]; then words+=("$w"); fi
   done
@@ -98,7 +98,7 @@ check() {
   if compgen -G '/sys/class/net/wl*' >/dev/null; then ok 'Wi-Fi found'; else warn 'Wi-Fi not found.'; fi
   if compgen -G '/sys/class/bluetooth/hci*' >/dev/null; then ok 'Bluetooth found'; else warn 'Bluetooth not found.'; fi
   if grep -qi 'apple' /proc/asound/cards 2>/dev/null; then ok 'sound card found'; else warn 'Sound card not found.'; fi
-  if [[ $(systemctl is-enabled suspend.target 2>/dev/null || true) == masked ]]; then ok 'sleep is blocked'; else ok 'sleep is allowed'; fi
+  if [[ $(systemctl is-enabled suspend.target 2>/dev/null || true) == masked* ]]; then ok 'sleep is blocked'; else ok 'sleep is allowed'; fi
 }
 
 base() {
@@ -138,12 +138,12 @@ base() {
 
   say 'Done'
   echo 'Run: sudo reboot'
-  echo 'After logging in to KDE check sound, Touch Bar and Wi-Fi: ./arch-setup.sh check'
+  echo "After logging in to KDE check sound, Touch Bar and Wi-Fi: $0 check"
 }
 
 tune() { # safe to run more than once
   say 'Installing packages'
-  sudo pacman -S --needed --noconfirm ufw zram-generator pacman-contrib man-db bash-completion
+  sudo pacman -Syu --needed --noconfirm ufw zram-generator pacman-contrib man-db bash-completion noto-fonts
 
   say 'Enabling the firewall: incoming denied, outgoing allowed'
   sudo ufw default deny incoming
@@ -206,7 +206,7 @@ case "${1:-}:${2:-}" in
   intel:on)     igd_params on  "$IGD" ;;
   intel:off)    igd_params off "$IGD" ;;
   sleepfix:on)  igd_params on  "$SLEEPFIX" ;;
-  sleepfix:off) igd_params off "$SLEEPFIX"; warn 'The display is back on AMD too. To use Intel run: ./arch-setup.sh intel on' ;;
+  sleepfix:off) igd_params off "$SLEEPFIX"; warn "The display is back on AMD too. To use Intel run: $0 intel on" ;;
   lts:on)       lts_entry; sudo grub-mkconfig -o /boot/grub/grub.cfg ;;
   lts:off)      sudo rm -f "$LTS"; sudo grub-mkconfig -o /boot/grub/grub.cfg ;;
   sleep:on)     sudo systemctl unmask "${SLEEP_UNITS[@]}"; reload_powerdevil; echo 'Save your work and run: systemctl suspend' ;;
