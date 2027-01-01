@@ -105,18 +105,21 @@ Only one microphone can be on, and plugging in a headset keeps the built-in one.
 microphone, open the sound settings and pick the "Headphones, Headset" profile for Apple Audio
 Device.
 
-## Trackpad, text consoles, USB 3 and CPU power
+## Trackpad, text consoles and USB 3
 
 - `./fixes/fixes.sh trackpad on` makes quick swipes register. Log out and back in to apply it.
 - `./fixes/fixes.sh console on` fixes text consoles (Control+Option+F5) that stay black or frozen
   with the display on the Intel GPU. You will need a console if the desktop does not start.
 - `./fixes/fixes.sh usb on` makes USB 3 disks show up when you plug them in. It costs up to 2 W.
   A disk that shows up but is slow may have a USB 2 cable.
-- `./fixes/fixes.sh cpu on` lowers the CPU power limit from 100 W to 45 W. Under a long load the CPU
+
+## CPU power and battery charge
+
+- `./power/power.sh cpu on` lowers the CPU power limit from 100 W to 45 W. Under a long load the CPU
   then throttled for less than half as long and was no slower.
-- `./fixes/fixes.sh battery on` limits short CPU bursts to 45 W while the Mac runs on battery. The
+- `./power/power.sh battery on` limits short CPU bursts to 45 W while the Mac runs on battery. The
   default is 125 W, and a worn battery sagged under it. Short heavy jobs will take longer on battery.
-- `./fixes/fixes.sh charge 90` stops charging a few percent below 90. Any number from 50 to 99 works
+- `./power/power.sh charge 90` stops charging a few percent below 90. Any number from 50 to 99 works
   the same way. `charge off` charges the battery fully again.
 
 ## Test sleep

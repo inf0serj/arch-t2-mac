@@ -58,7 +58,7 @@ December 2026.
   Waking them brought the disk up at 10 Gbit/s. `fixes/90-usb3-hotplug.rules` keeps them on. That
   costs about 1 W each, measured on the right one. USB 2 devices use another controller and always
   show up.
-- The long-term CPU limit is 100 W by default, more than the Mac can cool. `fixes/fixes.sh cpu on`
+- The long-term CPU limit is 100 W by default, more than the Mac can cool. `power/power.sh cpu on`
   sets 45 W. With 16 threads of an openssl benchmark for 40 s, two runs per limit:
 
   | Limit | Speed | Time throttled |
@@ -78,15 +78,15 @@ December 2026.
   | 8 | 10.80 V, 11.2 A, stopped by the test | 11.46 V, 6.0 A |
   | 16 | not run | 11.40 V, 6.0 A |
 
-  `fixes/90-battery-cpu-bursts.rules` sets 45 W on battery and 125 W on the charger. It switched both
+  `power/90-battery-cpu-bursts.rules` sets 45 W on battery and 125 W on the charger. It switched both
   ways when the charger was plugged in and out. After the charger was unplugged during sleep the
-  limit stayed at 125 W, so `fixes/battery-cpu-bursts.service` checks again on every wake-up. With
+  limit stayed at 125 W, so `power/battery-cpu-bursts.service` checks again on every wake-up. With
   it the limit was 45 W after the same test.
 - `/sys/class/power_supply/macsmc-battery/charge_control_end_threshold` accepts a charge limit. With
   80 charging stopped at 76%, with 90 at 85%. When the charger was plugged in at 75% with a limit of
   80, charging did not start for two minutes. Write 100 to charge fully.
 - The limit does not always survive a boot: it was gone after a reboot through macOS, and once it
-  was 0 after a plain boot. `fixes/fixes.sh charge 90` installs a service that writes the limit at
+  was 0 after a plain boot. `power/power.sh charge 90` installs a service that writes the limit at
   boot until it holds. A udev rule that wrote it once was not enough. After a reboot with the limit
   at 100 the service set 90 on the first try, and 9 hours later it was still 90, with charging
   stopped at 86%. A boot after macOS was not tested.

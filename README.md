@@ -17,7 +17,8 @@ To install Arch, follow [install/README.md](install/README.md). To set up the ha
 | [install/arch-install.sh](install/arch-install.sh) | Installs Arch from the live system, with or without encryption |
 | [install/arch-setup.sh](install/arch-setup.sh) | Sets up KDE Plasma, sound, Touch Bar, graphics and sleep after the first boot |
 | [sound/sound.sh](sound/sound.sh) | Processes the sound of the built-in speakers, which are dull without it, and raises the level of the microphone |
-| [fixes/fixes.sh](fixes/fixes.sh) | Makes fast trackpad swipes register, text consoles visible and USB 3 devices show up when plugged in. Can also limit CPU power and battery charge |
+| [fixes/fixes.sh](fixes/fixes.sh) | Makes fast trackpad swipes register, text consoles visible and USB 3 devices show up when plugged in |
+| [power/power.sh](power/power.sh) | Limits CPU power and battery charge |
 | [gpu/gpu.sh](gpu/gpu.sh) | Measures power use and can turn the AMD GPU off for one boot |
 
 The installer refuses to run on any other model. It expects exactly four partitions
