@@ -5,8 +5,6 @@
 #   ./fixes.sh usb on        detect USB 3 devices when you plug them in (off: undo)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
-[[ $(cat /sys/class/dmi/id/product_name) == MacBookPro16,1 ]] ||
-  { echo 'These fixes are only for MacBookPro16,1.' >&2; exit 1; }
 (( EUID != 0 )) || { echo 'Run this as a regular user.' >&2; exit 1; }
 QUIRKS=/etc/libinput/local-overrides.quirks
 REDRAW=/usr/local/lib/arch-t2-mac/console-redraw.py
