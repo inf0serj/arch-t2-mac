@@ -50,6 +50,8 @@ igd_params() { # igd_params on|off "parameters"
   else
     sudo rm -f "$ORDER"
   fi
+  # Both drivers load from the initramfs, which has its own copy of this file.
+  sudo mkinitcpio -P
   set_params "$1" "$2"
 }
 

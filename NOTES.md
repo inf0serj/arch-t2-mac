@@ -9,8 +9,11 @@ December 2026.
   (7.2.6) and `linux-lts-t2` 6.18 do not, so boot them with `nomodeset`.
 - Do not combine `nomodeset` with `apple_gmux.force_igd=1`. The second moves the display to Intel,
   and the first keeps the Intel driver off.
-- With the display on Intel, amdgpu started before i915 in 2 boots out of 6, and the login screen
-  came up about 8 s later. `arch-setup.sh intel on` makes i915 load first.
+- With the display on Intel, amdgpu started before i915 in 3 boots out of 17, and the login screen
+  came up about 8 s later. `arch-setup.sh intel on` adds a rule that loads i915 first and rebuilds
+  the initramfs, because both drivers load from it. With the rule outside the initramfs, amdgpu
+  still started first in 1 boot out of 11. With the rule inside, the order was not tested over
+  enough boots yet.
 - With the display on Intel, `Adding stream ... failed with err 28` appears at login and when a
   monitor is connected. It is about eDP-2, a phantom copy of the built-in display, and stops by
   itself.
