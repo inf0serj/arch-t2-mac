@@ -5,6 +5,7 @@
 #   VERIFY_ONLY=1  skip writing, only compare the stick with the ISO
 # The stick is ERASED. Find its number with: diskutil list external
 set -euo pipefail
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
 die() { echo; echo "STOP: $*"; exit 1; }
 
 [[ $# == 3 ]] || die 'usage: sudo bash write-usb.sh diskN path/to/file.iso SHA256'
@@ -23,7 +24,7 @@ has 'Virtual: +No' 'not a physical disk'
 disk_size=$(sed -nE 's/.*Disk Size:.*\(([0-9]+) Bytes\).*/\1/p' <<<"$info" | head -1)
 [[ -n $disk_size ]] || die "cannot read the size of $D"
 (( disk_size >= SIZE )) || die "$D is smaller than the ISO"
-(( disk_size <= 256000000000 )) || die "$D is larger than 256 GB, that does not look like a USB stick"
+(( disk_size <= 260000000000 )) || die "$D is larger than 256 GB, that does not look like a USB stick"
 
 echo "Checking the ISO..."
 [[ $(shasum -a 256 "$ISO" | cut -c1-64) == "$SUM" ]] || die 'the ISO checksum does not match'
@@ -34,6 +35,10 @@ echo; grep -E 'Device / Media Name|Disk Size|Protocol' <<<"$info"
 if [[ -z ${VERIFY_ONLY:-} ]]; then
   read -rp "Everything on $D will be ERASED. Type $D to continue: " answer
   [[ $answer == "$D" ]] || die 'not confirmed, nothing was erased'
+  # A stick replugged during the question can get another number.
+  same='Device / Media Name|Disk Size'
+  [[ $(diskutil info "$D" | grep -E "$same") == "$(grep -E "$same" <<<"$info")" ]] ||
+    die "$D is another disk now, nothing was erased"
   diskutil unmountDisk "$D"
   echo 'Writing, this takes a few minutes. Do not remove the stick.'
   dd if="$ISO" of="/dev/r$D" bs=1m status=progress

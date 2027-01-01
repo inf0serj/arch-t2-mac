@@ -31,7 +31,7 @@ This is the layout you will end up with on a 500 GB SSD:
    ```
 
    The script was not tested on macOS itself. `sudo CHECK_ONLY=1 bash install/write-usb.sh ...`
-   runs its checks without writing.
+   runs its checks without writing. `VERIFY_ONLY=1` compares a written stick with the ISO.
 
    If macOS says it cannot read the disk, choose Eject or Ignore, never Initialize.
 
