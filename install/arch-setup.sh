@@ -19,7 +19,7 @@ GRUB=/etc/default/grub
 LTS=/etc/grub.d/11_lts_repair
 IGD='apple_gmux.force_igd=1'
 ORDER=/etc/modprobe.d/gpu-order.conf
-SLEEPFIX="$IGD pcie_ports=native pci=aer mem_sleep_default=deep i915.enable_guc=2"
+SLEEPFIX="$IGD pcie_ports=native mem_sleep_default=deep i915.enable_guc=2"
 SLEEP_UNITS=(sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target)
 
 # Probe package mirrors, not the website: archlinux.org is sometimes down.
